@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="ES Bruto a Neto IRPF — Spain 2025–2026 gross-to-net salary calculator across 12 vs 14 payments, Seguridad Social (6.48% incl. MEI), and state + regional IRPF brackets.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="ES Bruto a Neto IRPF">
+  <meta property="og:description" content="Spain gross-to-net salary calculator across 12 vs 14 payments, Seguridad Social (6.48% incl. MEI), and state + regional IRPF brackets offline.">
+  <title>ES Bruto a Neto IRPF</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">ES Bruto a Neto IRPF</strong>
+          <span class="region-badge" data-text="regionBadge">ES Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated monthly net</span>
+        <span id="effRatePill" class="status-pill num">Total ded. 22.9%</span>
+      </div>
+      <div class="hero-metric">
+        <output id="monthlyNetValue" dir="ltr">€1,927</output>
+        <span id="paySubMetric" class="sub-metric">12 prorated payments</span>
+      </div>
+      <div id="compareLine" class="muted num"></div>
+      <div class="hero-foot">
+        <span class="muted" data-text="annualNetLabel">Estimated annual net</span>
+        <strong id="annualNetValue" class="num" dir="ltr">€23,128</strong>
+      </div>
+      <div class="pay-row" role="group" aria-label="Payment schedule">
+        <button type="button" class="mode-btn" data-payments="12">
+          <strong data-text="pay12">12 payments</strong>
+          <small data-text="pay12Sub">Prorated extras</small>
+        </button>
+        <button type="button" class="mode-btn" data-payments="14">
+          <strong data-text="pay14">14 payments</strong>
+          <small data-text="pay14Sub">+2 extra pays</small>
+        </button>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="grossInput" class="label" data-text="grossLabel">Annual gross salary (EUR)</label>
+        <div class="preset-grid" role="group" aria-label="Salary presets">
+          <button type="button" class="pill-sm" data-gross="18000">€18k</button>
+          <button type="button" class="pill-sm" data-gross="28000">€28k</button>
+          <button type="button" class="pill-sm" data-gross="40000">€40k</button>
+          <button type="button" class="pill-sm" data-gross="60000">€60k</button>
+        </div>
+        <div class="stepper">
+          <button id="grossDown" type="button" aria-label="-1000">−1k</button>
+          <input id="grossInput" type="number" inputmode="numeric" min="10000" max="300000" step="500" value="30000">
+          <button id="grossUp" type="button" aria-label="+1000">+1k</button>
+        </div>
+        <input id="grossRange" type="range" min="12000" max="120000" step="500" value="30000" aria-label="Annual gross salary slider">
+      </div>
+
+      <div class="two-col">
+        <div class="field">
+          <label for="regionSelect" class="label" data-text="regionLabel">Autonomous Community (IRPF)</label>
+          <select id="regionSelect">
+            <option value="madrid" data-text="regionMadrid">Comunidad de Madrid (18%–45%)</option>
+            <option value="cataluna" data-text="regionCataluna">Cataluña (19%–50%)</option>
+            <option value="andalucia" data-text="regionAndalucia">Andalucía (19%–47%)</option>
+            <option value="valencia" data-text="regionValencia">Comunitat Valenciana (18.5%–54%)</option>
+            <option value="galicia" data-text="regionGalicia">Galicia (18.5%–47%)</option>
+            <option value="general" data-text="regionGeneral">General / Standard (19%–47%)</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <span class="label" data-text="childrenLabel">Family allowance (descendants)</span>
+          <div class="child-row" role="group" aria-label="Children">
+            <button type="button" class="pill-sm" data-children="0" data-text="child0">No children</button>
+            <button type="button" class="pill-sm" data-children="1" data-text="child1">1 child</button>
+            <button type="button" class="pill-sm" data-children="2" data-text="child2">2+ children</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card chart-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="chartTitle">Net Curve &amp; Tax Wedge (€15k–€100k)</h2>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net</span></span>
+          <span class="leg-item"><i class="swatch swatch-irpf"></i><span data-text="chartLegendIrpf">IRPF</span></span>
+          <span class="leg-item"><i class="swatch swatch-ss"></i><span data-text="chartLegendSs">Seg. Social</span></span>
+        </div>
+      </div>
+
+      <div class="split-wrap">
+        <svg id="splitBarSvg" viewBox="0 0 640 18" role="img" aria-label="Gross salary allocation bar"></svg>
+        <div id="splitSummary" class="muted num"></div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="irpfSvg" viewBox="0 0 640 236" role="img" aria-label="Net take-home and IRPF curve"></svg>
+      </div>
+
+      <div class="breakdown-grid">
+        <div class="bd-cell">
+          <span data-text="breakdownGross">Annual gross</span>
+          <strong id="bdGross" class="num" dir="ltr">€30,000</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownSs">Seg. Social (6.48%)</span>
+          <strong id="bdSs" class="num danger-text" dir="ltr">−€1,944</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownIrpf">Est. IRPF (State+Reg.)</span>
+          <strong id="bdIrpf" class="num warn-text" dir="ltr">−€4,928</strong>
+        </div>
+        <div class="bd-cell">
+          <span data-text="breakdownMarginal">Marginal IRPF</span>
+          <strong id="bdMarginal" class="num accent-text" dir="ltr">30.0%</strong>
+        </div>
+      </div>
+
+      <div class="action-row">
+        <button id="copySummary" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span data-text="copySummary">Copy summary</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <button id="share" type="button" data-text="share">Share</button>
+
+    <section class="help-section">
+      <h3 data-text="taxModelHeading">2025–2026 Spanish Tax &amp; SS Basis</h3>
+      <p data-text="taxModelNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="es-irpf-neto.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-irpf-neto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
