@@ -47,3 +47,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs es-irpf-neto
 ## 已知限制與下一步
 - 不含 *régimen foral*（País Vasco 與 Navarra）稅制與個人化特殊減免（如殘障等級、舊制房貸或特定自治區租屋抵稅）。
 - 待 GH 發布員統一建倉上線；日後由 `Beta` 轉正式版前須通過 5 角色黑盒假人驗貨（Persona QA）並評估補齊全 18 語系 UI。
+
+## GitHub 發布紀錄（GH 發布員）
+- **發布時間**：2026-12-26T23:09:13.778Z
+- **GitHub 儲存庫**：https://github.com/peterkuo/es-irpf-neto（Public，分支 `main`）
+- **Pages 來源**：`main` 根目錄（`/`）
+- **正式網址**：https://peterkuo.github.io/es-irpf-neto/
+- **發布版號**：v001
+- **公關佇列**：已透過 `publish-app.mjs es-irpf-neto --sync --queue` 投遞至 `webApps` 待合批收錄。
