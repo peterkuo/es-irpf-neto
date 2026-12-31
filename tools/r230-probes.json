@@ -1,0 +1,211 @@
+{
+  "amount": {
+    "digits": 2,
+    "decimal": ".",
+    "group": ",",
+    "allowGrouping": false,
+    "allowSpaceGrouping": false,
+    "signed": false,
+    "empty": null,
+    "zero": 0,
+    "grouped": [
+      "35,000",
+      null
+    ],
+    "min": "0",
+    "max": "100000000",
+    "extra": [
+      [
+        "0",
+        0
+      ],
+      [
+        "35000",
+        3500000
+      ],
+      [
+        "61214.40",
+        6121440
+      ],
+      [
+        "1000000.00",
+        100000000
+      ],
+      [
+        "-1",
+        null
+      ],
+      [
+        "35000.123",
+        null
+      ]
+    ],
+    "basis": "ES-IRPF-GROSS: Strict EUR annual gross salary parser (0..1000000.00, 2 decimal places, ungrouped, unsigned)"
+  },
+  "fields": {
+    "grossAnnualSalaryField": {
+      "field": "grossAnnualSalaryEur",
+      "outputId": "netAnnualEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "30000",
+        2312400
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "-1",
+          null
+        ],
+        [
+          "1000000.01",
+          null
+        ],
+        [
+          "35,000",
+          null
+        ],
+        [
+          "35000.123",
+          null
+        ]
+      ],
+      "basis": "Annual gross salary in EUR (0..1000000.00, ungrouped, 2dp)"
+    },
+    "employeeSsRateField": {
+      "field": "employeeSsRatePct",
+      "outputId": "employeeSsEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "6.55",
+        229250
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "5.99",
+          null
+        ],
+        [
+          "7.01",
+          null
+        ],
+        [
+          "6.505",
+          null
+        ]
+      ],
+      "basis": "Employee Seguridad Social rate % (6.00..7.00, 2dp)"
+    },
+    "paymentsField": {
+      "field": "payments",
+      "outputId": "activeMonthlyNetEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "14",
+        185838
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "13",
+          null
+        ],
+        [
+          "15",
+          null
+        ]
+      ],
+      "basis": "Annual payment schedule enum (12 / 14)"
+    },
+    "childrenCountField": {
+      "field": "childrenCount",
+      "outputId": "irpfTaxEur",
+      "evaluationDate": "2026-06-01",
+      "valid": [
+        "1",
+        587250
+      ],
+      "cases": [
+        [
+          "",
+          null
+        ],
+        [
+          "4",
+          null
+        ],
+        [
+          "-1",
+          null
+        ]
+      ],
+      "basis": "Eligible descendants enum (0 / 1 / 2 / 3)"
+    }
+  },
+  "boundaries": {
+    "ssCap2026": {
+      "field": "grossAnnualSalaryEur",
+      "outputId": "ssCapped",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "61214.39",
+        false
+      ],
+      "at": [
+        "61214.40",
+        false
+      ],
+      "after": [
+        "61214.41",
+        true
+      ],
+      "basis": "2026 Seguridad Social max base €5,101.20/mo x 12 = €61,214.40/yr"
+    },
+    "irpfBracket12450": {
+      "field": "grossAnnualSalaryEur",
+      "outputId": "marginalIrpfBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "15454.54",
+        1900
+      ],
+      "at": [
+        "15454.55",
+        1900
+      ],
+      "after": [
+        "15454.56",
+        2400
+      ],
+      "basis": "AEAT 2026 IRPF 19% -> 24% bracket boundary at irpfBase = €12,450.00"
+    },
+    "irpfBracket60000": {
+      "field": "grossAnnualSalaryEur",
+      "outputId": "marginalIrpfBps",
+      "evaluationDate": "2026-06-01",
+      "before": [
+        "65978.93",
+        3700
+      ],
+      "at": [
+        "65978.94",
+        3700
+      ],
+      "after": [
+        "65978.95",
+        4500
+      ],
+      "basis": "AEAT 2026 IRPF 37% -> 45% bracket boundary at irpfBase = €60,000.00 (above 2026 SS cap)"
+    }
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "version": "1.1.0",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "ES-IRPF-GROSS: Strict EUR annual gross salary parser (0..1000000.00, 2 decimal places, ungrouped, unsigned)",
+      "regional": true
+    },
+    "grossAnnualSalaryField": {
+      "kind": "field",
+      "basis": "Annual gross salary in EUR (0..1000000.00, ungrouped, 2dp)",
+      "regional": true
+    },
+    "employeeSsRateField": {
+      "kind": "field",
+      "basis": "Employee Seguridad Social rate % (6.00..7.00, 2dp)",
+      "regional": true
+    },
+    "paymentsField": {
+      "kind": "field",
+      "basis": "Annual payment schedule enum (12 / 14)",
+      "regional": true
+    },
+    "childrenCountField": {
+      "kind": "field",
+      "basis": "Eligible descendants enum (0 / 1 / 2 / 3)",
+      "regional": true
+    },
+    "ssCap2026": {
+      "kind": "boundary",
+      "basis": "2026 Seguridad Social max base €5,101.20/mo x 12 = €61,214.40/yr",
+      "regional": true
+    },
+    "irpfBracket12450": {
+      "kind": "boundary",
+      "basis": "AEAT 2026 IRPF 19% -> 24% bracket boundary at irpfBase = €12,450.00",
+      "regional": true
+    },
+    "irpfBracket60000": {
+      "kind": "boundary",
+      "basis": "AEAT 2026 IRPF 37% -> 45% bracket boundary at irpfBase = €60,000.00 (above 2026 SS cap)",
+      "regional": true
+    }
+  }
+}

@@ -1,22 +1,26 @@
 <!doctype html>
-<html lang="en">
+<html lang="es" data-region="ES">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="author" content="TaiOne">
-  <meta name="theme-color" content="#f5f3ec">
-  <meta name="description" content="ES Bruto a Neto IRPF — Spain 2025–2026 gross-to-net salary calculator across 12 vs 14 payments, Seguridad Social (6.48% incl. MEI), and state + regional IRPF brackets.">
+  <meta name="theme-color" content="#b91c1c">
+  <meta name="description" content="Calculadora offline de salario bruto a neto 2026 en España: escala general IRPF AEAT (19%–47%), mínimo personal €5.550, Seguridad Social 2026 (6,50% con MEI 0,15%, tope €61.214,40) y 12 o 14 pagas.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="ES Bruto a Neto IRPF">
-  <meta property="og:description" content="Spain gross-to-net salary calculator across 12 vs 14 payments, Seguridad Social (6.48% incl. MEI), and state + regional IRPF brackets offline.">
-  <title>ES Bruto a Neto IRPF</title>
+  <meta property="og:title" content="Bruto a Neto IRPF 2026 (España)">
+  <meta property="og:description" content="Calcula tu salario neto 2026 en España con IRPF AEAT (19%–47%), Seguridad Social 2026 (6,50% incl. MEI 0,15%, base máxima €61.214,40) y 12 o 14 pagas sin conexión.">
+  <title>Bruto a Neto IRPF 2026 (España)</title>
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://taione.goatcounter.com; font-src 'self'; connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
   <!-- web:head -->
   <link rel="manifest" href="./manifest.webmanifest">
-  <link rel="icon" href="./icons/app-192.png">
+  <link rel="icon" href="./icons/app-192.png" sizes="192x192" type="image/png">
   <link rel="apple-touch-icon" href="./icons/app-180.png">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./version.js"></script>
   <script defer src="./locales.js"></script>
+  <script defer src="./calc-kit.js"></script>
+  <script defer src="./calc-shell.js"></script>
+  <script defer src="./calc-descriptor.js"></script>
   <script defer src="./calc.js"></script>
   <script defer src="./app.js"></script>
   <script defer src="./site.js"></script>
@@ -25,194 +29,191 @@
   <!-- /web:head -->
 </head>
 <body>
-  <main>
+  <a class="skip-link" href="#main" data-text="skipToMain">Ir a la calculadora</a>
+  <main id="main">
     <header class="topbar">
       <div class="brand">
         <div class="title-row">
-          <strong id="appTitle">ES Bruto a Neto IRPF</strong>
-          <span class="region-badge" data-text="regionBadge">ES Only</span>
+          <svg class="brand-ico" viewBox="0 0 24 24" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5"></rect>
+            <path d="M15.5 8.5a4.5 4.5 0 1 0 0 7M7.5 10.5h6M7.5 13.5h5.2" fill="none"></path>
+          </svg>
+          <strong data-text="appName">Bruto a Neto IRPF</strong>
         </div>
-        <span class="ver-wrap" dir="ltr">
-          <small id="version"></small>
-          <small class="beta-tag">· Beta</small>
-          <small class="byline">by TaiOne</small>
-        </span>
+        <span class="sub" data-text="appSub">España 2026 · IRPF 19%–47% · SS 6,50% (MEI 0,15%) · Tope €61.214,40</span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
-        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+        <label class="sr-only" for="langSelect" data-text="langLabel">Idioma</label>
+        <select id="langSelect" class="lang-select" aria-label="Idioma">
+          <option value="es" selected>ES</option>
+          <option value="en">EN</option>
+          <option value="zh-TW">繁體中文</option>
+        </select>
+        <a id="offline" class="btn-ghost" href="./offline.html" download="es-irpf-neto-offline.html" data-text="offlineSave" data-title="offlineTitle">Versión offline</a>
+        <button id="aboutBtn" type="button" class="btn-ghost" data-text="about">Acerca de</button>
       </div>
     </header>
 
-    <section class="card hero-card" aria-live="polite">
-      <div class="hero-head">
-        <span class="label" data-text="heroLabel">Estimated monthly net</span>
-        <span id="effRatePill" class="status-pill num">Total ded. 22.9%</span>
-      </div>
-      <div class="hero-metric">
-        <output id="monthlyNetValue" dir="ltr">€1,927</output>
-        <span id="paySubMetric" class="sub-metric">12 prorated payments</span>
-      </div>
-      <div id="compareLine" class="muted num"></div>
-      <div class="hero-foot">
-        <span class="muted" data-text="annualNetLabel">Estimated annual net</span>
-        <strong id="annualNetValue" class="num" dir="ltr">€23,128</strong>
-      </div>
-      <div class="pay-row" role="group" aria-label="Payment schedule">
-        <button type="button" class="mode-btn" data-payments="12">
-          <strong data-text="pay12">12 payments</strong>
-          <small data-text="pay12Sub">Prorated extras</small>
-        </button>
-        <button type="button" class="mode-btn" data-payments="14">
-          <strong data-text="pay14">14 payments</strong>
-          <small data-text="pay14Sub">+2 extra pays</small>
-        </button>
-      </div>
+    <div class="law-banner" role="note">
+      <span class="law-pill" data-text="lawBadge">AEAT &amp; Seg. Social 2026 (Vigente 01/01/2026): Escala 19%–47% · Mínimo €5.550 · SS 6,50% (MEI 0,15%) · Tope €61.214,40/año</span>
+    </div>
+
+    <div id="alertHost" class="alert-host" aria-live="polite"></div>
+
+    <section class="mobile-summary-strip" aria-label="Resumen Salario Neto">
+      <div class="ms-item"><span data-text="msMonthly">Neto mensual</span><strong id="msMonthlyVal">€2,199.71</strong></div>
+      <div class="ms-item"><span data-text="msAnnual">Neto anual</span><strong id="msAnnualVal">€26,396.50</strong></div>
+      <div class="ms-item"><span data-text="msEffRate">Retención total</span><strong id="msEffRateVal">24.58%</strong></div>
     </section>
 
-    <section class="card controls-card">
-      <div class="field">
-        <label for="grossInput" class="label" data-text="grossLabel">Annual gross salary (EUR)</label>
-        <div class="preset-grid" role="group" aria-label="Salary presets">
-          <button type="button" class="pill-sm" data-gross="18000">€18k</button>
-          <button type="button" class="pill-sm" data-gross="28000">€28k</button>
-          <button type="button" class="pill-sm" data-gross="40000">€40k</button>
-          <button type="button" class="pill-sm" data-gross="60000">€60k</button>
-        </div>
-        <div class="stepper">
-          <button id="grossDown" type="button" aria-label="-1000">−1k</button>
-          <input id="grossInput" type="number" inputmode="numeric" min="10000" max="300000" step="500" value="30000">
-          <button id="grossUp" type="button" aria-label="+1000">+1k</button>
-        </div>
-        <input id="grossRange" type="range" min="12000" max="120000" step="500" value="30000" aria-label="Annual gross salary slider">
-      </div>
-
-      <div class="two-col">
-        <div class="field">
-          <label for="regionSelect" class="label" data-text="regionLabel">Autonomous Community (IRPF)</label>
-          <select id="regionSelect">
-            <option value="madrid" data-text="regionMadrid">Comunidad de Madrid (18%–45%)</option>
-            <option value="cataluna" data-text="regionCataluna">Cataluña (19%–50%)</option>
-            <option value="andalucia" data-text="regionAndalucia">Andalucía (19%–47%)</option>
-            <option value="valencia" data-text="regionValencia">Comunitat Valenciana (18.5%–54%)</option>
-            <option value="galicia" data-text="regionGalicia">Galicia (18.5%–47%)</option>
-            <option value="general" data-text="regionGeneral">General / Standard (19%–47%)</option>
-          </select>
+    <div class="calc-grid">
+      <section class="panel inputs-panel" aria-labelledby="inputsHeading">
+        <div class="section-head">
+          <h1 id="inputsHeading" data-text="inputsHeading">Salario Bruto, SS y Familia (2026)</h1>
+          <button id="resetBtn" type="button" class="btn-sm" data-text="resetBtn">Restablecer</button>
         </div>
 
-        <div class="field">
-          <span class="label" data-text="childrenLabel">Family allowance (descendants)</span>
-          <div class="child-row" role="group" aria-label="Children">
-            <button type="button" class="pill-sm" data-children="0" data-text="child0">No children</button>
-            <button type="button" class="pill-sm" data-children="1" data-text="child1">1 child</button>
-            <button type="button" class="pill-sm" data-children="2" data-text="child2">2+ children</button>
+        <div class="preset-row" role="group" aria-label="Escenarios rápidos">
+          <button type="button" class="chip" data-preset="entry24k" data-text="presetEntry24k">€24k · 14 pagas</button>
+          <button type="button" class="chip" data-preset="mid35k" data-text="presetMid35k">€35k · 12 pagas</button>
+          <button type="button" class="chip" data-preset="cap61k" data-text="presetCap61k">Tope SS €61,2k</button>
+          <button type="button" class="chip" data-preset="senior80k" data-text="presetSenior80k">€80k · 2 hijos</button>
+        </div>
+
+        <div class="fields-grid">
+          <div class="field">
+            <label for="grossAnnualSalaryEur" data-text="lblGross">Salario bruto anual (EUR)</label>
+            <input id="grossAnnualSalaryEur" name="grossAnnualSalaryEur" type="text" inputmode="decimal" autocomplete="off" value="35000">
+            <small class="hint" data-text="hintGross">Salario bruto anual en EUR sin separador de miles (0–1000000.00, hasta 2 decimales).</small>
+          </div>
+          <div class="field">
+            <label for="employeeSsRatePct" data-text="lblSsRate">Tipo Seg. Social empleado (%)</label>
+            <input id="employeeSsRatePct" name="employeeSsRatePct" type="text" inputmode="decimal" autocomplete="off" value="6.50">
+            <small class="hint" data-text="hintSsRate">2026: 6.50% indefinido (4,70% CC + 1,55% desempleo + 0,10% FP + 0,15% MEI) o 6.55% temporal (rango 6.00–7.00%).</small>
+          </div>
+          <div class="field field-wide">
+            <label for="payments" data-text="lblPayments">Número de pagas anuales</label>
+            <select id="payments" name="payments">
+              <option value="12" data-text="pay12" selected>12 pagas (prorrateadas)</option>
+              <option value="14" data-text="pay14">14 pagas (+2 extras)</option>
+            </select>
+            <small class="hint" data-text="hintPayments">En 14 pagas, la Seguridad Social se prorratea en 12 meses (LGSS) y el IRPF en 14 pagas.</small>
+          </div>
+          <div class="field field-wide">
+            <label for="childrenCount" data-text="lblChildren">Descendientes (&lt;25 años)</label>
+            <select id="childrenCount" name="childrenCount">
+              <option value="0" data-text="child0" selected>Sin hijos (€0)</option>
+              <option value="1" data-text="child1">1 hijo (+€2.400)</option>
+              <option value="2" data-text="child2">2 hijos (+€5.100)</option>
+              <option value="3" data-text="child3">3 hijos (+€9.100)</option>
+            </select>
+            <small class="hint" data-text="hintChildren">Mínimo por descendientes (Art. 58 LIRPF) sumado al mínimo personal base de €5.550.</small>
           </div>
         </div>
-      </div>
-    </section>
 
-    <section class="card chart-card">
-      <div class="chart-head">
-        <h2 class="chart-title" data-text="chartTitle">Net Curve &amp; Tax Wedge (€15k–€100k)</h2>
-        <div class="legend" dir="ltr">
-          <span class="leg-item"><i class="swatch swatch-net"></i><span data-text="chartLegendNet">Net</span></span>
-          <span class="leg-item"><i class="swatch swatch-irpf"></i><span data-text="chartLegendIrpf">IRPF</span></span>
-          <span class="leg-item"><i class="swatch swatch-ss"></i><span data-text="chartLegendSs">Seg. Social</span></span>
+        <div class="storage-bar">
+          <label class="toggle-label">
+            <input id="saveToggle" type="checkbox">
+            <span data-text="saveToggle">Guardar en este navegador</span>
+          </label>
+          <div class="clear-controls">
+            <button id="clearSavedBtn" type="button" class="btn-sm" hidden data-text="clearSaved">Borrar datos</button>
+            <button id="confirmClearBtn" type="button" class="btn-sm btn-danger" hidden data-text="confirmClear">¿Confirmar borrado?</button>
+            <button id="cancelClearBtn" type="button" class="btn-sm" hidden data-text="cancelBtn">Cancelar</button>
+          </div>
         </div>
-      </div>
+      </section>
 
-      <div class="split-wrap">
-        <svg id="splitBarSvg" viewBox="0 0 640 18" role="img" aria-label="Gross salary allocation bar"></svg>
-        <div id="splitSummary" class="muted num"></div>
-      </div>
+      <section class="panel results-panel" aria-labelledby="resultsHeading">
+        <div class="section-head">
+          <h2 id="resultsHeading" data-text="resultsHeading">Estimación Salario Neto 2026</h2>
+          <div class="action-row">
+            <button id="copyBtn" type="button" class="btn-sm" data-text="copyBtn">Copiar</button>
+            <button id="csvBtn" type="button" class="btn-sm" data-text="csvBtn">Exportar CSV</button>
+            <button id="shareBtn" type="button" class="btn-sm" data-text="shareBtn">Compartir</button>
+            <button id="printBtn" type="button" class="btn-sm" data-text="printBtn">Imprimir A4</button>
+          </div>
+        </div>
 
-      <div class="svg-wrap">
-        <svg id="irpfSvg" viewBox="0 0 640 236" role="img" aria-label="Net take-home and IRPF curve"></svg>
-      </div>
+        <div id="statusBanner" class="status-banner" role="status" aria-live="polite"></div>
 
-      <div class="breakdown-grid">
-        <div class="bd-cell">
-          <span data-text="breakdownGross">Annual gross</span>
-          <strong id="bdGross" class="num" dir="ltr">€30,000</strong>
+        <div class="kpi-grid">
+          <div class="kpi kpi-primary">
+            <span class="kpi-label" data-text="kpiMonthly">Neto mensual estimado</span>
+            <strong id="kpiMonthlyVal" class="kpi-value">€2,199.71</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiAnnual">Neto anual estimado</span>
+            <strong id="kpiAnnualVal" class="kpi-value">€26,396.50</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiExtra">Paga extra (si 14 pagas)</span>
+            <strong id="kpiExtraVal" class="kpi-value">€0.00</strong>
+          </div>
+          <div class="kpi">
+            <span class="kpi-label" data-text="kpiEffTotal">Tipo efectivo total</span>
+            <strong id="kpiEffTotalVal" class="kpi-value">24.58%</strong>
+          </div>
         </div>
-        <div class="bd-cell">
-          <span data-text="breakdownSs">Seg. Social (6.48%)</span>
-          <strong id="bdSs" class="num danger-text" dir="ltr">−€1,944</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownIrpf">Est. IRPF (State+Reg.)</span>
-          <strong id="bdIrpf" class="num warn-text" dir="ltr">−€4,928</strong>
-        </div>
-        <div class="bd-cell">
-          <span data-text="breakdownMarginal">Marginal IRPF</span>
-          <strong id="bdMarginal" class="num accent-text" dir="ltr">30.0%</strong>
-        </div>
-      </div>
 
-      <div class="action-row">
-        <button id="copySummary" type="button" class="btn-secondary">
-          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-          <span data-text="copySummary">Copy summary</span>
-        </button>
-        <button id="resetBtn" type="button" class="btn-ghost" data-text="reset">Reset</button>
-      </div>
-      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+        <div class="breakdown-block">
+          <h3 data-text="breakdownHeading">Desglose IRPF y Seguridad Social 2026</h3>
+          <dl class="kv-list">
+            <div><dt data-text="rowSsBase">Base cotización SS (máx. €61.214,40)</dt><dd id="rowSsBaseVal">—</dd></div>
+            <div><dt data-text="rowSs">Seguridad Social empleado</dt><dd id="rowSsVal">—</dd></div>
+            <div><dt data-text="rowWorkExp">Otros gastos deducibles (Art. 19)</dt><dd id="rowWorkExpVal">—</dd></div>
+            <div><dt data-text="rowIrpfBase">Base liquidable general IRPF</dt><dd id="rowIrpfBaseVal">—</dd></div>
+            <div><dt data-text="rowPersonalMin">Mínimo personal y familiar</dt><dd id="rowPersonalMinVal">—</dd></div>
+            <div><dt data-text="rowScaleTax">Cuota íntegra escala general</dt><dd id="rowScaleTaxVal">—</dd></div>
+            <div><dt data-text="rowMinCredit">Reducción por mínimo personal/familiar</dt><dd id="rowMinCreditVal">—</dd></div>
+            <div><dt data-text="rowIrpfTax">Cuota IRPF anual estimada</dt><dd id="rowIrpfTaxVal">—</dd></div>
+            <div><dt data-text="rowMarginal">Tipo marginal IRPF</dt><dd id="rowMarginalVal">—</dd></div>
+            <div><dt data-text="rowEffIrpf">Tipo efectivo IRPF / SS</dt><dd id="rowEffIrpfVal">—</dd></div>
+            <div><dt data-text="rowMonthly12">Equivalente mensual (12 pagas)</dt><dd id="rowMonthly12Val">—</dd></div>
+            <div><dt data-text="rowMonthly14">Mes ordinario / Paga extra (14 pagas)</dt><dd id="rowMonthly14Val">—</dd></div>
+          </dl>
+        </div>
+
+        <p id="toastStatus" class="toast-status" role="status" aria-live="polite"></p>
+        <div id="manualCopyBox" class="manual-copy-box" hidden>
+          <div class="section-head">
+            <label for="manualCopyArea" data-text="manualCopyLabel">Portapapeles bloqueado — selecciona y copia el texto:</label>
+            <button id="closeManualCopyBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+          </div>
+          <textarea id="manualCopyArea" readonly rows="4"></textarea>
+        </div>
+      </section>
+    </div>
+
+    <section class="panel sources-panel" aria-labelledby="sourcesHeading">
+      <h2 id="sourcesHeading" data-text="sourcesHeading">Base Legal (2026) y Límites de Alcance</h2>
+      <p class="caveat" data-text="caveatText"></p>
+      <ul class="source-list">
+        <li><a href="https://sede.agenciatributaria.gob.es/Sede/irpf.html" target="_blank" rel="noopener noreferrer">Agencia Tributaria (AEAT) — Escala general del IRPF 2026, mínimo personal (€5.550) y gastos deducibles (€2.000)</a></li>
+        <li><a href="https://www.seg-social.es/wps/portal/wss/internet/Trabajadores/CotizacionRecaudacionTrabajadores/36537" target="_blank" rel="noopener noreferrer">Seguridad Social — Bases y tipos de cotización Régimen General 2026 (base máxima €5.101,20/mes y MEI 0,15% trabajador)</a></li>
+      </ul>
     </section>
   </main>
 
-  <dialog aria-labelledby="guide">
-    <form method="dialog">
-      <h2 id="guide" data-text="help">Help &amp; Rules</h2>
-      <button id="close" aria-label="Close">×</button>
-    </form>
-
-    <button id="share" type="button" data-text="share">Share</button>
-
-    <section class="help-section">
-      <h3 data-text="taxModelHeading">2025–2026 Spanish Tax &amp; SS Basis</h3>
-      <p data-text="taxModelNote"></p>
-    </section>
-
-    <section class="help-section">
-      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
-      <p data-text="regionNotice"></p>
-    </section>
-
+  <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+    <div class="dialog-head">
+      <h2 id="aboutTitle" data-text="about">Acerca de</h2>
+      <button id="closeAboutBtn" type="button" class="btn-sm" data-text="close">Cerrar</button>
+    </div>
+    <p data-text="aboutBody"></p>
+    <p class="meta-line">Rule Set: <code>es-irpf-neto-2026</code> · <span id="activeVersion">v003</span> · <a href="./LICENSE" dir="ltr">MIT License</a> · <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer">webApps</a></p>
     <!-- web:install -->
-    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
-    <p data-text="browserUpdates"></p>
-    <span id="updateStatus" role="status"></span>
-    <a id="offline" href="./offline.html" download="es-irpf-neto.html">
-      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
-    </a>
-    <p data-text="downloadHelp"></p>
-    <details id="versions">
-      <summary data-text="pastTitle">Version history</summary>
-      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
-      <p data-text="pastHint"></p>
-      <p id="versionNotice" role="status" hidden></p>
-      <ul id="pastVersions"></ul>
-      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
-    </details>
-    <h3>iPhone / iPad</h3>
-    <p data-text="installApple"></p>
-    <h3>Android</h3>
-    <p data-text="installAndroid"></p>
+    <div class="update-row">
+      <span data-text="browserUpdates">Actualizaciones automáticas online</span>
+      <button id="update" type="button" class="btn-sm" hidden data-text="checkUpdate">Buscar actualizaciones</button>
+      <span id="updateStatus" role="status" aria-live="polite"></span>
+    </div>
+    <div id="versions" hidden>
+      <p id="versionNotice"></p>
+      <div id="pastVersions"></div>
+      <button id="allVersions" type="button" class="btn-sm" hidden></button>
+    </div>
     <!-- /web:install -->
-
-    <footer>
-      <p data-text="author"></p>
-      <div class="footer-links">
-        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
-        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=es-irpf-neto&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
-        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
-      </div>
-    </footer>
   </dialog>
-
-  <div id="toast" popover="manual" role="status" aria-live="polite">
-    <span id="toastText"></span>
-    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
-  </div>
 </body>
 </html>

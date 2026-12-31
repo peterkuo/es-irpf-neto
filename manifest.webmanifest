@@ -1,22 +1,29 @@
 {
   "name": "ES Bruto a Neto IRPF",
-  "short_name": "IRPF Neto ES",
-  "lang": "en",
-  "start_url": "./",
+  "short_name": "ES IRPF Neto 2026",
+  "description": "Offline Spain 2026 IRPF & Seguridad Social gross-to-net salary calculator: 19%–47% AEAT general scale, €5,550 personal minimum, 2026 SS 6.50% incl. 0.15% MEI, €61,214.40 max base, and 12 vs 14 payments.",
+  "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#f5f3ec",
-  "theme_color": "#f5f3ec",
+  "background_color": "#f7f7f4",
+  "theme_color": "#b91c1c",
   "icons": [
+    {
+      "src": "./icons/app-180.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    },
     {
       "src": "./icons/app-192.png",
       "sizes": "192x192",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     },
     {
       "src": "./icons/app-512.png",
       "sizes": "512x512",
-      "type": "image/png"
+      "type": "image/png",
+      "purpose": "any maskable"
     }
   ]
 }

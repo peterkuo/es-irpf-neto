@@ -1,0 +1,14 @@
+{
+  "shellVersion": "1.1.0-shell",
+  "slug": "es-irpf-neto",
+  "defaultLang": "es",
+  "accent": "#b91c1c",
+  "accentSoft": "#fef2f2",
+  "hashes": {
+    "calc-shell.js": "b0179bcbbbf1a5904df55312889423a5b1330aedc36fe9255d317654d29b877f",
+    "sw.js": "f795d38579fcb3b4b490c6fe27d0cae7295f5e7a312f5f9be0713a41d02fa7a3",
+    "site.js": "7ace948ce435495978398d0cb03d612b4d12439d8a81566922ceedc0d82f27c2",
+    "download.js": "273a1b541edd332758680376a9466a3f8c45c3f41c79d808db5baf78afb92b16",
+    "style.css": "5a6c8a1730b69ee704306ce666df4b452930e2cb09b3f3e3f8326e9b115a6dbf"
+  }
+}

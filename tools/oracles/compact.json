@@ -1,0 +1,136 @@
+{
+  "appId": "es-irpf-neto",
+  "defaultEvaluationDate": "2026-06-01",
+  "defaults": {
+    "grossAnnualSalaryEur": "35000",
+    "employeeSsRatePct": "6.50",
+    "payments": "12",
+    "childrenCount": "0"
+  },
+  "r230Probes": {
+    "amount": {
+      "digits": 2,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": false,
+      "allowSpaceGrouping": false,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "grouped": [
+        "35,000",
+        null
+      ],
+      "min": "0",
+      "max": "100000000",
+      "extra": [
+        ["0", 0],
+        ["35000", 3500000],
+        ["61214.40", 6121440],
+        ["1000000.00", 100000000],
+        ["-1", null],
+        ["35000.123", null]
+      ],
+      "basis": "ES-IRPF-GROSS: Strict EUR annual gross salary parser (0..1000000.00, 2 decimal places, ungrouped, unsigned)"
+    },
+    "fields": {
+      "grossAnnualSalaryField": {
+        "field": "grossAnnualSalaryEur",
+        "outputId": "netAnnualEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["30000", 2312400],
+        "cases": [["", null], ["-1", null], ["1000000.01", null], ["35,000", null], ["35000.123", null]],
+        "basis": "Annual gross salary in EUR (0..1000000.00, ungrouped, 2dp)"
+      },
+      "employeeSsRateField": {
+        "field": "employeeSsRatePct",
+        "outputId": "employeeSsEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["6.55", 229250],
+        "cases": [["", null], ["5.99", null], ["7.01", null], ["6.505", null]],
+        "basis": "Employee Seguridad Social rate % (6.00..7.00, 2dp)"
+      },
+      "paymentsField": {
+        "field": "payments",
+        "outputId": "activeMonthlyNetEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["14", 185838],
+        "cases": [["", null], ["13", null], ["15", null]],
+        "basis": "Annual payment schedule enum (12 / 14)"
+      },
+      "childrenCountField": {
+        "field": "childrenCount",
+        "outputId": "irpfTaxEur",
+        "evaluationDate": "2026-06-01",
+        "valid": ["1", 587250],
+        "cases": [["", null], ["4", null], ["-1", null]],
+        "basis": "Eligible descendants enum (0 / 1 / 2 / 3)"
+      }
+    },
+    "boundaries": {
+      "ssCap2026": {
+        "field": "grossAnnualSalaryEur",
+        "outputId": "ssCapped",
+        "evaluationDate": "2026-06-01",
+        "before": ["61214.39", false],
+        "at": ["61214.40", false],
+        "after": ["61214.41", true],
+        "basis": "2026 Seguridad Social max base €5,101.20/mo x 12 = €61,214.40/yr"
+      },
+      "irpfBracket12450": {
+        "field": "grossAnnualSalaryEur",
+        "outputId": "marginalIrpfBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["15454.54", 1900],
+        "at": ["15454.55", 1900],
+        "after": ["15454.56", 2400],
+        "basis": "AEAT 2026 IRPF 19% -> 24% bracket boundary at irpfBase = €12,450.00"
+      },
+      "irpfBracket60000": {
+        "field": "grossAnnualSalaryEur",
+        "outputId": "marginalIrpfBps",
+        "evaluationDate": "2026-06-01",
+        "before": ["65978.93", 3700],
+        "at": ["65978.94", 3700],
+        "after": ["65978.95", 4500],
+        "basis": "AEAT 2026 IRPF 37% -> 45% bracket boundary at irpfBase = €60,000.00 (above 2026 SS cap)"
+      }
+    }
+  },
+  "cases": [
+    ["O01", "LAW-SPEC Case 1: Exact irpfBase €12,450.00 -> grossScaleTax €2,365.50, IRPF €1,311.00", {"grossAnnualSalaryEur": "15454.55"}, {"employeeSsEur": 100455, "irpfBaseEur": 1245000, "grossScaleTaxEur": 236550, "minimoCreditEur": 105450, "irpfTaxEur": 131100, "netAnnualEur": 1313900, "marginalIrpfBps": 1900}, "15454.55*6.5%=1004.55; base=12450.00; 12450*19%=2365.50; -1054.50=1311.00"],
+    ["O02", "LAW-SPEC Case 2: Exact irpfBase €20,200.00 -> grossScaleTax €4,225.50, IRPF €3,171.00", {"grossAnnualSalaryEur": "23743.32"}, {"employeeSsEur": 154332, "irpfBaseEur": 2020000, "grossScaleTaxEur": 422550, "minimoCreditEur": 105450, "irpfTaxEur": 317100, "netAnnualEur": 1902900, "marginalIrpfBps": 2400}, "23743.32*6.5%=1543.32; base=20200.00; 2365.50+7750*24%=4225.50; -1054.50=3171.00"],
+    ["O03", "LAW-SPEC Case 3: Exact irpfBase €35,200.00 -> grossScaleTax €8,725.50, IRPF €7,671.00", {"grossAnnualSalaryEur": "39786.10"}, {"employeeSsEur": 258610, "irpfBaseEur": 3520000, "grossScaleTaxEur": 872550, "minimoCreditEur": 105450, "irpfTaxEur": 767100, "netAnnualEur": 2952900, "marginalIrpfBps": 3000}, "39786.10*6.5%=2586.10; base=35200.00; 4225.50+15000*30%=8725.50; -1054.50=7671.00"],
+    ["O04", "LAW-SPEC Case 4: Exact irpfBase €60,000.00 (SS capped) -> grossScaleTax €17,901.50, IRPF €16,847.00", {"grossAnnualSalaryEur": "65978.94"}, {"ssBaseEur": 6121440, "ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 6000000, "grossScaleTaxEur": 1790150, "minimoCreditEur": 105450, "irpfTaxEur": 1684700, "netAnnualEur": 4515300, "marginalIrpfBps": 3700}, "SS capped 61214.40*6.5%=3978.94; base=60000.00; 8725.50+24800*37%=17901.50; -1054.50=16847.00"],
+    ["O05", "LAW-SPEC Case 5a: €30,000 at 2026 permanent SS 6.50% -> SS €1,950.00, IRPF €4,926.00", {"grossAnnualSalaryEur": "30000"}, {"employeeSsEur": 195000, "irpfBaseEur": 2605000, "grossScaleTaxEur": 598050, "irpfTaxEur": 492600, "netAnnualEur": 2312400, "monthlyNet12Eur": 192700, "effectiveSsBps": 650, "effectiveIrpfBps": 1642, "effectiveTotalBps": 2292}, "30000*6.5%=1950; base=26050; 4225.50+5850*30%=5980.50; -1054.50=4926; net=23124; /12=1927"],
+    ["O06", "LAW-SPEC Case 5b: €30,000 at custom SS 6.47% -> SS €1,941.00", {"grossAnnualSalaryEur": "30000", "employeeSsRatePct": "6.47"}, {"employeeSsEur": 194100, "irpfBaseEur": 2605900, "grossScaleTaxEur": 598320, "irpfTaxEur": 492870, "netAnnualEur": 2313030}, "30000*6.47%=1941.00; base=26059; scale=5983.20; IRPF=4928.70; net=23130.30"],
+    ["O07", "LAW-SPEC Case 6: €80,000 at 6.50% (2026 SS cap €61,214.40) -> SS €3,978.94, IRPF €23,156.48", {"grossAnnualSalaryEur": "80000"}, {"ssBaseEur": 6121440, "ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 7402106, "grossScaleTaxEur": 2421098, "irpfTaxEur": 2315648, "netAnnualEur": 5286458, "marginalIrpfBps": 4500}, "SS capped 3978.94; base=74021.06; 17901.50+14021.06*45%=24210.98; IRPF=23156.48; net=52864.58"],
+    ["O08", "Default state: €35,000, 6.50%, 12 pagas, 0 children", {}, {"employeeSsEur": 227500, "irpfBaseEur": 3072500, "grossScaleTaxEur": 738300, "irpfTaxEur": 632850, "netAnnualEur": 2639650, "monthlyNet12Eur": 219971, "activeMonthlyNetEur": 219971, "activeExtraPayEur": 0, "effectiveSsBps": 650, "effectiveIrpfBps": 1808, "effectiveTotalBps": 2458, "marginalIrpfBps": 3000}, "35000*6.5%=2275; base=30725; 4225.50+10525*30%=7383; IRPF=6328.50; net=26396.50; /12=2199.71"],
+    ["O09", "Default €35,000 with 14 pagas (SS prorated over 12 months)", {"payments": "14"}, {"netAnnualEur": 2639650, "regularMonth14Eur": 185838, "extraPay14Eur": 204796, "activeMonthlyNetEur": 185838, "activeExtraPayEur": 204796}, "gross-irpf=28671.50; extra=28671.50/14=2047.96; reg=(28671.50*6-2275*7)/84=1858.38"],
+    ["O10", "Zero salary €0 -> all zeros, no division by zero", {"grossAnnualSalaryEur": "0"}, {"ssBaseEur": 0, "ssCapped": false, "employeeSsEur": 0, "workExpenseEur": 0, "irpfBaseEur": 0, "irpfTaxEur": 0, "netAnnualEur": 0, "effectiveTotalBps": 0, "marginalIrpfBps": 0}, "0 gross -> 0 SS, 0 IRPF, 0 net, 0 bps"],
+    ["O11", "Low salary €1,500 -> workExpense capped at net-of-SS gross, irpfBase €0", {"grossAnnualSalaryEur": "1500"}, {"employeeSsEur": 9750, "workExpenseEur": 140250, "irpfBaseEur": 0, "irpfTaxEur": 0, "netAnnualEur": 140250}, "1500*6.5%=97.50; workExpense capped at 1402.50; base=0; IRPF=0"],
+    ["O12", "Salary €8,000 -> irpfBase €5,480 <= €5,550 personal min -> IRPF €0", {"grossAnnualSalaryEur": "8000"}, {"employeeSsEur": 52000, "irpfBaseEur": 548000, "irpfTaxEur": 0, "netAnnualEur": 748000, "marginalIrpfBps": 0}, "8000*6.5%=520; base=5480<=5550 -> IRPF=0, marginal=0"],
+    ["O13", "Exact personal minimum boundary irpfBase = €5,550.00 -> IRPF €0", {"grossAnnualSalaryEur": "8074.87"}, {"employeeSsEur": 52487, "irpfBaseEur": 555000, "grossScaleTaxEur": 105450, "minimoCreditEur": 105450, "irpfTaxEur": 0, "marginalIrpfBps": 0}, "8074.87*6.5%=524.87; base=5550.00 -> credit equals scale tax -> IRPF=0"],
+    ["O14", "Salary €10,000 -> 19% bracket positive IRPF", {"grossAnnualSalaryEur": "10000"}, {"employeeSsEur": 65000, "irpfBaseEur": 735000, "grossScaleTaxEur": 139650, "irpfTaxEur": 34200, "netAnnualEur": 900800, "marginalIrpfBps": 1900}, "10000*6.5%=650; base=7350; 7350*19%=1396.50; -1054.50=342.00"],
+    ["O15", "Salary €18,000 -> 24% bracket", {"grossAnnualSalaryEur": "18000"}, {"employeeSsEur": 117000, "irpfBaseEur": 1483000, "grossScaleTaxEur": 293670, "irpfTaxEur": 188220, "netAnnualEur": 1494780, "marginalIrpfBps": 2400}, "18000*6.5%=1170; base=14830; 2365.50+2380*24%=2936.70; IRPF=1882.20"],
+    ["O16", "Preset entry24k: €24,000, 6.50%, 14 pagas, 0 children", {"grossAnnualSalaryEur": "24000", "payments": "14"}, {"employeeSsEur": 156000, "irpfBaseEur": 2044000, "irpfTaxEur": 324300, "netAnnualEur": 1919700, "regularMonth14Eur": 135264, "extraPay14Eur": 148264, "marginalIrpfBps": 3000}, "24000*6.5%=1560; base=20440; 4225.50+240*30%=4297.50; IRPF=3243; 14p reg=1352.64 extra=1482.64"],
+    ["O17", "Salary €45,000 -> 37% bracket", {"grossAnnualSalaryEur": "45000"}, {"employeeSsEur": 292500, "irpfBaseEur": 4007500, "grossScaleTaxEur": 1052925, "irpfTaxEur": 947475, "netAnnualEur": 3260025, "marginalIrpfBps": 3700}, "45000*6.5%=2925; base=40075; 8725.50+4875*37%=10529.25; IRPF=9474.75"],
+    ["O18", "Exact 2026 SS max base €61,214.40 (ssCapped = false)", {"grossAnnualSalaryEur": "61214.40"}, {"ssBaseEur": 6121440, "ssCapped": false, "employeeSsEur": 397894, "irpfBaseEur": 5523546, "grossScaleTaxEur": 1613862, "irpfTaxEur": 1508412, "netAnnualEur": 4215134}, "At exact cap 61214.40 -> ssCapped=false; SS=3978.94; base=55235.46; IRPF=15084.12"],
+    ["O19", "1 cent above 2026 SS max base €61,214.41 (ssCapped = true)", {"grossAnnualSalaryEur": "61214.41"}, {"ssBaseEur": 6121440, "ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 5523547, "irpfTaxEur": 1508412, "netAnnualEur": 4215135}, "61214.41 > 61214.40 -> ssCapped=true; SS stays 3978.94; net increases by €0.01"],
+    ["O20", "Regression guard: 2025 SS max base €58,914.00 is NOT capped in 2026", {"grossAnnualSalaryEur": "58914"}, {"ssBaseEur": 5891400, "ssCapped": false, "employeeSsEur": 382941, "irpfBaseEur": 5308459, "grossScaleTaxEur": 1534280, "irpfTaxEur": 1428830, "netAnnualEur": 4079629}, "58914 <= 61214.40 -> ssCapped=false; 58914*6.5%=3829.41 (vs legacy 2025 3817.63)"],
+    ["O21", "2026 Fixed-Term Contract SS rate 6.55% on €35,000", {"employeeSsRatePct": "6.55"}, {"employeeSsEur": 229250, "irpfBaseEur": 3070750, "grossScaleTaxEur": 737775, "irpfTaxEur": 632325, "netAnnualEur": 2638425}, "35000*6.55%=2292.50; base=30707.50; IRPF=6323.25; net=26384.25"],
+    ["O22", "Min allowed SS rate 6.00% on €40,000 -> crosses into 37% bracket", {"grossAnnualSalaryEur": "40000", "employeeSsRatePct": "6.00"}, {"employeeSsEur": 240000, "irpfBaseEur": 3560000, "grossScaleTaxEur": 887350, "irpfTaxEur": 781900, "netAnnualEur": 2978100, "marginalIrpfBps": 3700}, "40000*6%=2400; base=35600; 8725.50+400*37%=8873.50; IRPF=7819.00"],
+    ["O23", "Max allowed SS rate 7.00% on €40,000 -> exact €35,200 30% boundary", {"grossAnnualSalaryEur": "40000", "employeeSsRatePct": "7.00"}, {"employeeSsEur": 280000, "irpfBaseEur": 3520000, "grossScaleTaxEur": 872550, "irpfTaxEur": 767100, "netAnnualEur": 2952900, "marginalIrpfBps": 3000}, "40000*7%=2800; base=35200; scale=8725.50; IRPF=7671.00; marginal=30%"],
+    ["O24", "1 child (childrenCount=1) on €35,000 -> personalFamilyMin €7,950", {"childrenCount": "1"}, {"personalFamilyMinEur": 795000, "minimoCreditEur": 151050, "irpfTaxEur": 587250, "netAnnualEur": 2685250}, "5550+2400=7950; credit=7950*19%=1510.50; IRPF=7383-1510.50=5872.50"],
+    ["O25", "2 children (childrenCount=2) on €35,000 -> personalFamilyMin €10,650", {"childrenCount": "2"}, {"personalFamilyMinEur": 1065000, "minimoCreditEur": 202350, "irpfTaxEur": 535950, "netAnnualEur": 2736550}, "5550+5100=10650; credit=10650*19%=2023.50; IRPF=7383-2023.50=5359.50"],
+    ["O26", "3 children (childrenCount=3) on €35,000 -> personalFamilyMin €14,650 crosses 24% bracket", {"childrenCount": "3"}, {"personalFamilyMinEur": 1465000, "minimoCreditEur": 289350, "irpfTaxEur": 448950, "netAnnualEur": 2823550}, "5550+9100=14650; credit=2365.50+2200*24%=2893.50; IRPF=7383-2893.50=4489.50"],
+    ["O27", "3 children on €15,000 -> irpfBase €12,025 < €14,650 -> IRPF €0", {"grossAnnualSalaryEur": "15000", "childrenCount": "3"}, {"employeeSsEur": 97500, "irpfBaseEur": 1202500, "grossScaleTaxEur": 228475, "minimoCreditEur": 228475, "irpfTaxEur": 0, "netAnnualEur": 1402500, "marginalIrpfBps": 0}, "base=12025 < 14650 -> credit capped at scaleTax -> IRPF=0"],
+    ["O28", "Preset cap61k: €61,214.40, 6.50%, 12 pagas, 1 child", {"grossAnnualSalaryEur": "61214.40", "childrenCount": "1"}, {"employeeSsEur": 397894, "minimoCreditEur": 151050, "irpfTaxEur": 1462812, "netAnnualEur": 4260734, "monthlyNet12Eur": 355061}, "scale=16138.62 - 1510.50=14628.12; net=42607.34; /12=3550.61"],
+    ["O29", "Preset senior80k: €80,000, 6.50%, 14 pagas, 2 children", {"grossAnnualSalaryEur": "80000", "payments": "14", "childrenCount": "2"}, {"ssCapped": true, "employeeSsEur": 397894, "minimoCreditEur": 202350, "irpfTaxEur": 2218748, "netAnnualEur": 5383358, "regularMonth14Eur": 379789, "extraPay14Eur": 412947}, "scale=24210.98-2023.50=22187.48; net=53833.58; 14p reg=3797.89 extra=4129.47"],
+    ["O30", "High earner €150,000 -> 45% bracket, SS capped", {"grossAnnualSalaryEur": "150000"}, {"ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 14402106, "grossScaleTaxEur": 5571098, "irpfTaxEur": 5465648, "netAnnualEur": 9136458, "marginalIrpfBps": 4500}, "base=144021.06; 17901.50+84021.06*45%=55710.98; IRPF=54656.48; net=91364.58"],
+    ["O31", "Exact 45% -> 47% boundary irpfBase = €300,000.00 @ €305,978.94", {"grossAnnualSalaryEur": "305978.94"}, {"ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 30000000, "grossScaleTaxEur": 12590150, "irpfTaxEur": 12484700, "netAnnualEur": 17715300, "marginalIrpfBps": 4500}, "base=300000.00; 17901.50+240000*45%=125901.50; IRPF=124847.00; marginal=45%"],
+    ["O32", "Top 47% bracket: €350,000 gross, SS capped", {"grossAnnualSalaryEur": "350000"}, {"ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 34402106, "grossScaleTaxEur": 14659140, "irpfTaxEur": 14553690, "netAnnualEur": 20048416, "marginalIrpfBps": 4700}, "base=344021.06; 125901.50+44021.06*47%=146591.40; IRPF=145536.90; net=200484.16"],
+    ["O33", "Maximum gross €1,000,000 -> no overflow, 47% bracket", {"grossAnnualSalaryEur": "1000000"}, {"ssCapped": true, "employeeSsEur": 397894, "irpfBaseEur": 99402106, "grossScaleTaxEur": 45209140, "irpfTaxEur": 45103690, "netAnnualEur": 54498416, "marginalIrpfBps": 4700}, "base=994021.06; 125901.50+694021.06*47%=452091.40; IRPF=451036.90; net=544984.16"],
+    ["O34", "Effective date boundary: 2026-12-31 (last day of 2026 tax year) @ €30,000", {"grossAnnualSalaryEur": "30000"}, {"employeeSsEur": 195000, "irpfTaxEur": 492600, "netAnnualEur": 2312400}, "2026-12-31 within 2026-01-01..2026-12-31 active window", "2026-12-31"]
+  ]
+}

@@ -1,0 +1,64 @@
+{
+  "slug": "es-irpf-neto",
+  "region": "ES",
+  "modelFamily": "M01",
+  "defaultLang": "es",
+  "themeColor": "#b91c1c",
+  "bgColor": "#f7f7f4",
+  "displayNameEn": "ES Bruto a Neto IRPF",
+  "displayNameZh": "西班牙年薪 Bruto→Neto",
+  "shortName": "ES IRPF Neto 2026",
+  "descriptionEn": "Offline Spain 2026 IRPF & Seguridad Social gross-to-net salary calculator: 19%–47% AEAT general scale, €5,550 personal minimum, 2026 SS 6.50% incl. 0.15% MEI, €61,214.40 max base, and 12 vs 14 payments.",
+  "langs": ["es", "en", "zh-TW"],
+  "presets": {
+    "entry24k": {
+      "grossAnnualSalaryEur": "24000",
+      "employeeSsRatePct": "6.50",
+      "payments": "14",
+      "childrenCount": "0"
+    },
+    "mid35k": {
+      "grossAnnualSalaryEur": "35000",
+      "employeeSsRatePct": "6.50",
+      "payments": "12",
+      "childrenCount": "0"
+    },
+    "cap61k": {
+      "grossAnnualSalaryEur": "61214.40",
+      "employeeSsRatePct": "6.50",
+      "payments": "12",
+      "childrenCount": "1"
+    },
+    "senior80k": {
+      "grossAnnualSalaryEur": "80000",
+      "employeeSsRatePct": "6.50",
+      "payments": "14",
+      "childrenCount": "2"
+    }
+  },
+  "directoryNames": {
+    "en": "ES Bruto a Neto IRPF",
+    "zh-TW": "西班牙年薪 Bruto→Neto",
+    "zh-CN": "西班牙年薪 Bruto→Neto 试算",
+    "ja": "スペイン手取り給与・IRPF計算",
+    "ko": "스페인 연봉 실수령액 IRPF 계산기",
+    "es": "Bruto a Neto IRPF (España)",
+    "pt": "Bruto a Líquido IRPF (Espanha)",
+    "fr": "Brut en Net IRPF (Espagne)",
+    "de": "Brutto-Netto-Rechner IRPF (Spanien)",
+    "it": "Lordo a Netto IRPF (Spagna)",
+    "ru": "Калькулятор зарплаты IRPF (Испания)",
+    "tr": "Brütten Nete Maaş IRPF (İspanya)",
+    "ar": "حاسبة صافي الراتب IRPF (إسبانيا)",
+    "hi": "स्पेन वेतन नेट IRPF कैलकुलेटर",
+    "bn": "স্পেন বেতন নেট IRPF ক্যালকুলেটর",
+    "id": "Kalkulator Gaji Bersih IRPF (Spanyol)",
+    "vi": "Tính lương Net IRPF (Tây Ban Nha)",
+    "th": "คำนวณเงินเดือนสุทธิ IRPF (สเปน)"
+  },
+  "lawScopeZh": "西班牙 2026 年 AEAT IRPF 一般累進稅率（19%–47%）、個人與子女免稅額（€5,550 起）與 Seguridad Social 2026 年費率（含 0.15% MEI、6.50% 常規合約、年上限 €61,214.40）及 12／14 期發薪之桌機雙欄、手機觸控與 A4 列印",
+  "taskSummaryZh": "西班牙 2026 年薪 Bruto→Neto、IRPF 與 Seguridad Social 即時試算、12／14 期發薪、情境預設、CSV 匯出與 A4 列印",
+  "phoneMinimumZh": "觸控目標 ≥ 44px，首屏即見 3 項核心 KPI 指標（實領月薪、實領年薪、總扣繳率）與完整明細",
+  "phoneReasonZh": "行動裝置快速查詢西班牙 2026 年最新 IRPF 與社保扣繳後實領薪資",
+  "desktopReasonZh": "桌面瀏覽器核對西班牙 2026 年 AEAT 稅率級距、社保上限、12/14 期分攤與 A4 列印存檔"
+}
